@@ -1,6 +1,6 @@
 # 📚 Tutoriais do Jogo de Cartas: Guerra dos Microsserviços
 
-Este repositório contém **dois documentos completos** para você entender as regras e jogabilidade:
+Este repositório contém **dois documentos completos** para você entender as regras e jogabilidade e um tutorial/hands-on localizado em `tutorial/regras`
 
 ## 📄 Documentos Criados
 
