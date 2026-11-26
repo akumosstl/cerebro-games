@@ -1,11 +1,11 @@
 # 📚 Tutoriais do Jogo de Cartas: Guerra dos Microsserviços
 
-Bem-vindo! Criei **dois documentos completos** para você entender as regras e jogabilidade:
+Este repositório contém **dois documentos completos** para você entender as regras e jogabilidade:
 
 ## 📄 Documentos Criados
 
 ### 1. **TUTORIAL_CARTAS.md** (Markdown Técnico)
-- **Localização:** `c:\Users\F4PJG0R\projects\personal\templates\game\TUTORIAL_CARTAS.md`
+- **Localização:** `TUTORIAL_CARTAS.md`
 - **Conteúdo:**
   - Visão geral do jogo
   - Conceitos fundamentais (Uptime, Energia, Orçamento)
@@ -19,7 +19,7 @@ Bem-vindo! Criei **dois documentos completos** para você entender as regras e j
   - Exemplo prático de 3 rodadas
 
 ### 2. **TUTORIAL_VISUAL.html** (Interface Interativa)
-- **Localização:** `c:\Users\F4PJG0R\projects\personal\templates\game\TUTORIAL_VISUAL.html`
+- **Localização:** `TUTORIAL_VISUAL.html`
 - **Conteúdo:** 
   - Layout moderno com tema escuro (azul/índigo)
   - Explicações visuais com diagramas
