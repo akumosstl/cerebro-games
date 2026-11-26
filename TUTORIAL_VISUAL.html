@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial: Guerra dos Microsserviços</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #1a1f3a 0%, #16213e 100%);
+            color: #e0e0e0;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 3px solid #6366f1;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #60a5fa;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            color: #a0aec0;
+            margin-bottom: 20px;
+        }
+        
+        .game-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 2px solid #6366f1;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .info-box strong {
+            display: block;
+            color: #60a5fa;
+            margin-bottom: 5px;
+        }
+        
+        .info-box .value {
+            font-size: 1.3em;
+            color: #e0e0e0;
+        }
+        
+        h2 {
+            font-size: 1.8em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #60a5fa;
+            border-left: 4px solid #6366f1;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            font-size: 1.3em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #93c5fd;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .card.component {
+            border-left: 4px solid #10b981;
+        }
+        
+        .card.action {
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .card-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 8px;
+        }
+        
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .stat {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 8px;
+            border-radius: 4px;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .stat-label {
+            color: #a0aec0;
+            font-size: 0.8em;
+        }
+        
+        .stat-value {
+            color: #60a5fa;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .card-effect {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(16, 185, 129, 0.05);
+            border-radius: 4px;
+            border-left: 3px solid #10b981;
+            color: #86efac;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: rgba(99, 102, 241, 0.2);
+            color: #60a5fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #6366f1;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        
+        tr:hover {
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .diagram {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin: 15px 0;
+            color: #86efac;
+        }
+        
+        .strategy {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .strategy-title {
+            color: #60a5fa;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .resource-bar {
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 4px;
+            height: 20px;
+            overflow: hidden;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .resource-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 5px;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .uptime { background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%); }
+        .energy { background: linear-gradient(90deg, #f59e0b 0%, #ec4899 100%); }
+        .budget { background: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%); }
+        .damage { background: linear-gradient(90deg, #ef4444 0%, #f97316 100%); }
+        
+        .tag {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #60a5fa;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin: 2px;
+            border: 1px solid rgba(99, 102, 241, 0.4);
+        }
+        
+        .tag.load { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+        .tag.latency { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+        .tag.failure { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .tag.security { background: rgba(139, 92, 246, 0.2); color: #d8b4fe; }
+        .tag.data { background: rgba(59, 130, 246, 0.2); color: #bfdbfe; }
+        
+        .tip {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #86efac;
+        }
+        
+        .warning {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #fca5a5;
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        code {
+            background: rgba(99, 102, 241, 0.1);
+            color: #86efac;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            color: #a0aec0;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            h2 { font-size: 1.3em; }
+            .game-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🃏 Guerra dos Microsserviços</h1>
+            <p class="subtitle">Tutorial Completo do Jogo de Cartas</p>
+            <p>Aprenda a defender um sistema distribuído contra as ameaças clássicas de engenharia</p>
+        </header>
+
+        <div class="game-info">
+            <div class="info-box">
+                <strong>Dificuldade</strong>
+                <div class="value">⭐⭐⭐⭐</div>
+            </div>
+            <div class="info-box">
+                <strong>Rodadas</strong>
+                <div class="value">12</div>
+            </div>
+            <div class="info-box">
+                <strong>Deck Size</strong>
+                <div class="value">22 Cartas</div>
+            </div>
+            <div class="info-box">
+                <strong>XP Reward</strong>
+                <div class="value">400 XP</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📖 Visão Geral</h2>
+            <p>
+                <strong>Guerra dos Microsserviços</strong> é um jogo de cartas tático onde você defende um sistema distribuído contra ataques clássicos de engenharia. Seu objetivo é sobreviver a 12 rodadas de caos crescente usando padrões arquiteturais inteligentes.
+            </p>
+            <p>
+                <strong>Tema:</strong> A Arquiteta Purista decidiu quebrar o monolito em microsserviços. A cada rodada, você enfrenta uma dor clássica de sistemas distribuídos. Os padrões que você instala continuam valendo, e alguns se reforçam mutuamente!
+            </p>
+            
+            <div class="tip">
+                <span class="emoji">💡</span>
+                <strong>Objetivo de Vitória:</strong> Manter o uptime acima de 15 até o final da rodada 12. Quanto mais alto seu uptime no final, melhor sua avaliação!
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Recursos Principais</h2>
+            
+            <h3>💚 Uptime (Saúde do Sistema)</h3>
+            <div class="resource-bar">
+                <div class="resource-fill uptime" style="width: 100%;">55/55</div>
+            </div>
+            <p>
+                Começa com <strong>55</strong>. Cada ponto de dano que não mitiga reduz o uptime. 
+                Se cair abaixo de <strong>15</strong>, você perde a partida.
+            </p>
+            
+            <h3>⚡ Energia (Pontos de Ação)</h3>
+            <div class="resource-bar">
+                <div class="resource-fill energy" style="width: 100%;">4/4</div>
+            </div>
+            <p>
+                Recebe <strong>4</strong> por rodada. Cada carta que você joga custa energia. 
+                Energia não usada é perdida (não acumula). Use-a ou perca-a!
+            </p>
+            
+            <h3>💰 Orçamento (Investimento)</h3>
+            <div class="resource-bar">
+                <div class="resource-fill budget" style="width: 100%;">55/55</div>
+            </div>
+            <p>
+                Começa com <strong>55</strong>. Componentes custam manutenção (upkeep) do orçamento a cada rodada. 
+                Se acabar, componentes são desligados automaticamente.
+            </p>
+        </div>
+
+        <div class="section">
+            <h2>🎴 Tipos de Cartas</h2>
+            
+            <h3>🔧 Componentes (Permanecem)</h3>
+            <div class="card component">
+                <div class="card-title">🚪 API Gateway</div>
+                <div class="card-stats">
+                    <div class="stat">
+                        <div class="stat-label">Tipo</div>
+                        <div class="stat-value">Componente</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Custo</div>
+                        <div class="stat-value">2</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Upkeep</div>
+                        <div class="stat-value">1/rodada</div>
+                    </div>
+                </div>
+                <p style="margin: 10px 0;">Porta única: autenticação, roteamento e limites.</p>
+                <div class="card-effect">
+                    ✓ Mitiga <strong>3</strong> de dano contra <span class="tag security">Security</span> 
+                    e <span class="tag load">Load</span>
+                </div>
+            </div>
+            
+            <h3>⚡ Ações (Uso Único)</h3>
+            <div class="card action">
+                <div class="card-title">🔁 Saga Orquestrada</div>
+                <div class="card-stats">
+                    <div class="stat">
+                        <div class="stat-label">Tipo</div>
+                        <div class="stat-value">Ação</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Custo</div>
+                        <div class="stat-value">2</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Upkeep</div>
+                        <div class="stat-value">—</div>
+                    </div>
+                </div>
+                <p style="margin: 10px 0;">Compensa os passos que falharam. Muito mais forte com Outbox instalado.</p>
+                <div class="card-effect">
+                    ✓ Mitiga <strong>5</strong> de dano contra <span class="tag data">Data</span><br>
+                    ✓ +3 se <strong>Outbox</strong> está na infraestrutura (Sinergia!)
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎪 Dinâmica de Uma Rodada</h2>
+            
+            <h3>Passo 1: Oponente Revela uma Ameaça</h3>
+            <p>O oponente escolhe uma ameaça para sua rodada. O dano aumenta a cada rodada devido à <strong>escalação</strong>.</p>
+            
+            <div class="diagram">
+Rodada 7: Ameaça = "Saga Órfã"
+- Dano Base: 11
+- Escalação: +6 (rodada 7 × multiplicador)
+- Dano Total: 17
+            </div>
+            
+            <h3>Passo 2: Você Monta uma Defesa</h3>
+            <p>Com 4 pontos de energia, jogue cartas para reduzir o dano:</p>
+            <ul>
+                <li><strong>Ações:</strong> Mitiga na rodada (depois descarta)</li>
+                <li><strong>Componentes:</strong> Fica instalado, mitiga toda rodada</li>
+            </ul>
+            
+            <h3>Passo 3: Componentes Mitigam Automaticamente</h3>
+            <p>Todos os componentes instalados reduzem o dano automaticamente (sem custo extra).</p>
+            
+            <h3>Passo 4: Sequelas (Aftershock)</h3>
+            <p>Algumas ameaças deixam cicatrizes:</p>
+            <ul>
+                <li>💔 <strong>Menos energia:</strong> Próxima rodada começa com menos</li>
+                <li>📉 <strong>Menos cartas:</strong> Próxima rodada compra menos</li>
+                <li>💰 <strong>Perde orçamento:</strong> Redução permanente</li>
+            </ul>
+            
+            <h3>Passo 5: Você Compra Cartas</h3>
+            <p>Sua mão volta para 5 cartas. Estratégize sobre o que guardar!</p>
+        </div>
+
+        <div class="section">
+            <h2>🔗 Sinergia: O Segredo da Vitória</h2>
+            <p>Algumas cartas ficam <strong>MUITO mais fortes</strong> quando combinadas:</p>
+            
+            <div class="strategy">
+                <div class="strategy-title">Sinergia 1: Outbox + Saga</div>
+                <p>
+                    • <strong>Outbox (Componente):</strong> Mitiga 3 contra Data<br>
+                    • <strong>Saga (Ação):</strong> Normalmente mitiga 5 contra Data<br>
+                    • <strong>COM Outbox instalado:</strong> Saga mitiga 5 + 3 = 8! 🚀
+                </p>
+            </div>
+            
+            <div class="strategy">
+                <div class="strategy-title">Sinergia 2: API Gateway + Service Mesh</div>
+                <p>
+                    • <strong>API Gateway:</strong> Mitiga 3 contra Security + Load<br>
+                    • <strong>Service Mesh:</strong> Normalmente mitiga 2 contra Latency + Failure<br>
+                    • <strong>COM API Gateway:</strong> Service Mesh ganha +3 extra contra Security = defesa de ponta a ponta! 🛡️
+                </p>
+            </div>
+            
+            <div class="strategy">
+                <div class="strategy-title">Sinergia 3: Outbox + Event Bus</div>
+                <p>
+                    • <strong>Outbox:</strong> Garantia de entrega no nível de dados<br>
+                    • <strong>Event Bus:</strong> Desacoplamento entre serviços<br>
+                    • <strong>Juntos:</strong> Consistência eventual confiável! Ambos mitigam muito melhor contra Data
+                </p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 As 5 Tags de Ameaça</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tag</th>
+                        <th>Descrição</th>
+                        <th>Exemplo de Ameaça</th>
+                        <th>Cartas Efetivas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag load">📊 Load</span></td>
+                        <td>Alto volume de requisições</td>
+                        <td>N+1, Pico de requisições</td>
+                        <td>API Gateway, CQRS, Bulkhead</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag latency">🐢 Latency</span></td>
+                        <td>Lentidão na resposta</td>
+                        <td>Cascata de timeouts, Monolito distribuído</td>
+                        <td>Service Mesh, CQRS, Circuit Breaker</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag failure">💥 Failure</span></td>
+                        <td>Falhas em cascata</td>
+                        <td>Falhas, Evento perdido</td>
+                        <td>Service Mesh, Bulkhead, Retry</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag security">🔒 Security</span></td>
+                        <td>Brechas de segurança</td>
+                        <td>Token vazado, Movimento lateral</td>
+                        <td>API Gateway, Service Mesh, Rotacionar segredos</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag data">📦 Data</span></td>
+                        <td>Problemas de dados</td>
+                        <td>Pedido duplicado, Saga órfã, Contrato quebrado</td>
+                        <td>Outbox, Event Bus, Idempotency Key</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>🏆 Estratégias de Vitória</h2>
+            
+            <div class="strategy">
+                <div class="strategy-title">Estratégia 1: Defesa em Profundidade</div>
+                <p>
+                    Instale múltiplos componentes que cobrem as mesmas tags. Assim, quando uma ameaça 
+                    daquela tag aparecer, você tem redundância:
+                </p>
+                <p style="margin-left: 20px;">
+                    • <strong>Ameaça:</strong> Cascata de timeouts (Failure + Latency)<br>
+                    • <strong>Defesa:</strong> Service Mesh (-2) + Bulkhead (-3) + Circuit Breaker (-4)<br>
+                    • <strong>Total:</strong> -9 de dano (praticamente neutralizado!)
+                </p>
+            </div>
+            
+            <div class="strategy">
+                <div class="strategy-title">Estratégia 2: Sinergia Preparada</div>
+                <p>
+                    Planeje instalar componentes que se reforçam:
+                </p>
+                <p style="margin-left: 20px;">
+                    • Rodada 3: Instale <strong>Outbox</strong> + <strong>Event Bus</strong><br>
+                    • Resultado: Ambos mitigam Data, e sinergizam juntos!<br>
+                    • Quando Data aparecer: -3 + -2 + -3 (sinergia) = -8
+                </p>
+            </div>
+            
+            <div class="strategy">
+                <div class="strategy-title">Estratégia 3: Tech Debt & Platform Team</div>
+                <p>
+                    Use cartas de custo 0 para gerar recursos extras:
+                </p>
+                <p style="margin-left: 20px;">
+                    • <strong>🧹 Tech Debt Day:</strong> Compra 2 cartas extras (ideal para buscar componentes)<br>
+                    • <strong>🛠️ Platform Team:</strong> Ganha +2 de energia (permite jogar mais!)
+                </p>
+            </div>
+            
+            <div class="strategy">
+                <div class="strategy-title">Estratégia 4: Healing & Budget Recovery</div>
+                <p>
+                    Quando recursos caem demais:
+                </p>
+                <p style="margin-left: 20px;">
+                    • <strong>🌿 Strangler Fig:</strong> Recupera 6 de uptime (crítico para sobreviver)<br>
+                    • <strong>📉 Rightsizing:</strong> Devolve 8 de orçamento (volta ao jogo)
+                </p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⚠️ Armadilhas Comuns</h2>
+            
+            <div class="warning">
+                <span class="emoji">❌</span>
+                <strong>Deixar energia não usada</strong><br>
+                Energia não acumula! Sempre jogue algo, mesmo que seja uma carta mínima.
+            </div>
+            
+            <div class="warning">
+                <span class="emoji">❌</span>
+                <strong>Instalar componentes demais</strong><br>
+                Orçamento acaba rápido! Foque em 3-4 componentes estratégicos.
+            </div>
+            
+            <div class="warning">
+                <span class="emoji">❌</span>
+                <strong>Ignorar tags de ameaça</strong><br>
+                Jogue sempre cartas que cobrem as tags da ameaça. Mitigation desalinhada é desperdício.
+            </div>
+            
+            <div class="warning">
+                <span class="emoji">❌</span>
+                <strong>Não usar sinergia</strong><br>
+                Outbox sozinho é fraco; com Saga vira poderoso! Procure as combinações.
+            </div>
+            
+            <div class="warning">
+                <span class="emoji">❌</span>
+                <strong>Deixar uptime cair demais cedo</strong><br>
+                Healing fica caro depois (menos energia/orçamento). Mantenha acima de 30 nas rodadas iniciais.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎓 12 Ameaças Progressivas</h2>
+            <p>O oponente adaptativo escolhe as piores cartas contra você:</p>
+            
+            <h3>Rodadas 1-2 (Básicas)</h3>
+            <ul>
+                <li><span class="tag data">👯 Pedido cobrado duas vezes</span> — 8 dano</li>
+                <li><span class="tag failure">🧱 Monolito distribuído</span> — 8 dano</li>
+            </ul>
+            
+            <h3>Rodadas 2-4 (Intermediárias)</h3>
+            <ul>
+                <li><span class="tag failure">🕳️ Evento perdido</span> — 9 dano</li>
+                <li><span class="tag load">🐢 N+1 entre serviços</span> — 9 dano</li>
+                <li><span class="tag security">🕵️ Token vazado no log</span> — 9 dano ⚡</li>
+                <li><span class="tag failure">🌊 Cascata de timeouts</span> — 9 dano ⚡</li>
+            </ul>
+            
+            <h3>Rodadas 4-7 (Estratégicas)</h3>
+            <ul>
+                <li><span class="tag failure">💔 Contrato quebrado</span> — 10 dano</li>
+                <li><span class="tag failure">⛈️ Tempestade de retries</span> — 10 dano ⚡</li>
+            </ul>
+            
+            <h3>Rodadas 6+ (Críticas)</h3>
+            <ul>
+                <li><span class="tag failure">🐍 Movimento lateral</span> — 11 dano ⚡</li>
+                <li><span class="tag data">👻 Saga órfã</span> — 11 dano</li>
+                <li><span class="tag load">🔥 Black Friday dos serviços</span> — 12 dano ⚡</li>
+                <li><span class="tag security">📋 Auditoria de segurança</span> — 12 dano</li>
+            </ul>
+            
+            <p style="margin-top: 15px; color: #f87171;"><strong>⚡ = Deixa sequela (Aftershock)</strong></p>
+        </div>
+
+        <div class="section">
+            <h2>🚀 Como Começar</h2>
+            <ol>
+                <li><strong>Acesse o jogo</strong> → Navegue para a área "Cartas"</li>
+                <li><strong>Selecione</strong> → "Guerra dos Microsserviços"</li>
+                <li><strong>Leia o briefing</strong> → Entenda a história e objetivos</li>
+                <li><strong>Comece a Rodada 1</strong> → O oponente revelará a primeira ameaça</li>
+                <li><strong>Defenda</strong> → Use sua energia para jogar cartas</li>
+                <li><strong>Repita</strong> → Até vencer (uptime ≥ 15 ao final da rodada 12)</li>
+            </ol>
+            
+            <h3>Dicas Finais</h3>
+            <div class="tip">
+                <span class="emoji">✅</span>
+                <strong>Comece pequeno:</strong> Use ações baratas nas rodadas 1-3, depois escale para componentes
+            </div>
+            
+            <div class="tip">
+                <span class="emoji">✅</span>
+                <strong>Planeje à frente:</strong> Pense 2-3 rodadas à frente baseado no padrão de ameaças
+            </div>
+            
+            <div class="tip">
+                <span class="emoji">✅</span>
+                <strong>Proteja Data:</strong> Pedê-los custa caro! Data tags são prioridade
+            </div>
+            
+            <div class="tip">
+                <span class="emoji">✅</span>
+                <strong>Use cartas de custo 0:</strong> Dia da Dívida Técnica e Platform Team geram recursos extras
+            </div>
+        </div>
+
+        <footer>
+            <p>🎮 <strong>Boa sorte, arquiteto!</strong> Que seus microsserviços sejam resilientes e seu orçamento abundante!</p>
+            <p style="margin-top: 20px; color: #64748b; font-size: 0.9em;">
+                Tutorial completo • Sistema Design Game • 2025
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

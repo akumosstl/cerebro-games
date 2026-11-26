@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regras do jogo de cartas — tutorial com uma partida completa</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#4f46e5;
+          --ok:#059669; --bad:#dc2626; --warn:#b45309; --comp:#2563eb; --act:#d97706; --pers:#7c3aed; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',Tahoma,sans-serif; line-height:1.6; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1020px; margin:0 auto; padding:24px 16px 64px; }
+  header { text-align:center; padding:24px 0 12px; border-bottom:3px solid var(--brand); margin-bottom:24px; }
+  h1 { margin:0 0 6px; font-size:2rem; color:var(--brand); }
+  h2 { margin:40px 0 12px; font-size:1.5rem; border-left:5px solid var(--brand); padding-left:12px; }
+  h3 { margin:22px 0 8px; font-size:1.15rem; }
+  p { margin:0 0 12px; }
+  nav { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 18px; }
+  nav ol { margin:6px 0 0; padding-left:20px; columns:2; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .box.tip { border-left:5px solid var(--ok); } .box.warn { border-left:5px solid var(--bad); }
+  .box.note { border-left:5px solid var(--brand); }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:.95rem; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef2ff; }
+  code { background:#eef2ff; padding:1px 6px; border-radius:4px; }
+  img.shot { width:100%; border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 10px #0001; }
+  .cap { font-size:.88rem; color:var(--muted); margin:6px 0 16px; text-align:center; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+
+  /* mock-ups da mesa */
+  .fig { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:12px 0; }
+  .fig-top { display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:.85rem; margin-bottom:10px; }
+  .fig-top b { font-size:.95rem; }
+  .bar { height:8px; background:#e5e7eb; border-radius:6px; overflow:hidden; width:140px; display:inline-block; vertical-align:middle; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#059669,#2563eb); }
+  .bar.b i { background:#d97706; }
+  .row-title { font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:10px 0 4px; }
+  .threats { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+  .th { border:1px solid #fecaca; background:#fff5f5; border-radius:10px; padding:8px 10px; font-size:.85rem; }
+  .th.res { background:#f8fafc; border-color:var(--line); }
+  .th .t1 { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .th .lbl { font-size:.72rem; color:var(--muted); } .th .nm { font-weight:700; font-size:.98rem; }
+  .dmg { background:#fee2e2; color:var(--bad); font-weight:800; border-radius:12px; padding:2px 10px; white-space:nowrap; }
+  .tag { display:inline-block; font-size:.7rem; font-weight:700; border-radius:10px; padding:0 8px; margin-right:4px; border:1px solid; }
+  .tag.carga { color:#c2410c; background:#ffedd5; border-color:#fdba74; }
+  .tag.falha { color:#b91c1c; background:#fee2e2; border-color:#fca5a5; }
+  .tag.seguranca { color:#6d28d9; background:#ede9fe; border-color:#c4b5fd; }
+  .tag.dados { color:#047857; background:#d1fae5; border-color:#6ee7b7; }
+  .pbar { height:6px; border-radius:4px; background:#fca5a5; margin:6px 0 4px; overflow:hidden; }
+  .pbar i { display:block; height:100%; background:linear-gradient(90deg,#059669,#2563eb); }
+  .cards { display:flex; flex-wrap:wrap; gap:10px; padding-top:12px; }
+  .gc { position:relative; width:128px; border:1px solid #bfdbfe; background:linear-gradient(#eff6ff,#fff); border-radius:10px; padding:10px 8px 8px; font-size:.78rem; text-align:center; }
+  .gc.action { border-color:#fcd34d; background:linear-gradient(#fffbeb,#fff); }
+  .gc.persona { border-color:#c4b5fd; background:linear-gradient(#f5f3ff,#fff); }
+  .gc .cost { position:absolute; top:-10px; left:-6px; background:var(--warn); color:#fff; font-weight:800; width:24px; height:24px; border-radius:50%; line-height:24px; }
+  .gc .now { position:absolute; top:-10px; right:-6px; background:var(--ok); color:#fff; font-weight:700; font-size:.7rem; border-radius:10px; padding:1px 8px; }
+  .gc .nm { font-weight:700; font-size:.82rem; margin:2px 0; }
+  .gc .kd { font-size:.65rem; font-weight:700; letter-spacing:.05em; color:var(--comp); }
+  .gc.action .kd { color:var(--act); } .gc.persona .kd { color:var(--pers); }
+  .gc .fx { margin-top:4px; color:var(--muted); }
+  .gc.empty { border-style:dashed; background:#f9fafb; color:var(--muted); display:flex; align-items:center; justify-content:center; min-height:100px; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; font-size:.8rem; }
+  .acts span { background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:2px 8px; }
+  .fig .end { font-size:.9rem; margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }
+  .round { border-left:5px solid var(--brand); padding-left:14px; margin:26px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Regras do jogo de cartas</h1>
+  <p class="muted">Uma partida inteira, rodada a rodada, com a tela do jogo como referência.</p>
+  <p><a href="/" aria-label="Voltar para o jogo">← Voltar para o jogo</a></p>
+</header>
+
+<nav>
+  <b>Neste tutorial</b>
+  <ol>
+    <li><a href="#objetivo">Objetivo e números da partida</a></li>
+    <li><a href="#mesa">Anatomia da mesa</a></li>
+    <li><a href="#rodada">O ciclo de uma rodada</a></li>
+    <li><a href="#tags">Tags e mitigação (por ameaça)</a></li>
+    <li><a href="#agora">A armadilha do “−N agora”</a></li>
+    <li><a href="#residual">Dano residual, impacto e recompensa</a></li>
+    <li><a href="#partida">Partida completa (6 rodadas)</a></li>
+    <li><a href="#resumo">Pontuação e resumo</a></li>
+  </ol>
+</nav>
+
+<h2 id="objetivo">1. Objetivo e números da partida</h2>
+<p>Você é o responsável por um sistema. A cada rodada o oponente revela uma <b>ameaça</b>; você monta defesas com cartas de <b>componente</b>, <b>ação</b> e <b>persona</b>. Se o <b>uptime</b> (a saúde do sistema) chegar a 0, você perde. Se terminar todas as rodadas com o uptime mínimo, vence.</p>
+<p>Os valores abaixo são os padrões e cada jogo pode alterá-los. A partida deste tutorial usa: <b>6 rodadas</b>, uptime 30 (mínimo 15 para vencer), orçamento 30, escalada de +1 de dano por rodada.</p>
+<table>
+  <tr><th>Regra</th><th>Padrão</th><th>Significado</th></tr>
+  <tr><td>Energia por rodada</td><td>4</td><td>Cada carta tem um custo; a energia volta ao valor cheio a cada rodada (não acumula).</td></tr>
+  <tr><td>Cartas na mão</td><td>5</td><td>Você começa com 5. A mão persiste entre turnos; o excedente vai ao cemitério no fim do turno.</td></tr>
+  <tr><td>Compra por rodada</td><td>2</td><td>No início da rodada você compra até 2 cartas, sem passar do limite da mão.</td></tr>
+  <tr><td>Descartes por turno</td><td>2</td><td>Descarte uma carta da mão e compre outra na hora (a qualquer momento do turno).</td></tr>
+  <tr><td>Infraestrutura</td><td>4 componentes</td><td>Componentes ficam em jogo. Com a infraestrutura cheia, desligue um antes de instalar outro.</td></tr>
+  <tr><td>Equipe</td><td>2 personas</td><td>Personas também ficam em jogo (neste tutorial: 1).</td></tr>
+  <tr><td>Orçamento</td><td>30</td><td>Paga a <b>manutenção</b> das cartas em jogo ao fim de cada rodada.</td></tr>
+</table>
+
+<h3>Os três tipos de carta</h3>
+<table>
+  <tr><th>Tipo</th><th>Fica em jogo?</th><th>Efeito</th><th>Manutenção</th></tr>
+  <tr><td><b style="color:var(--comp)">Componente</b></td><td>Sim (até o limite da infraestrutura)</td><td>Mitiga <b>toda rodada</b> as ameaças compatíveis.</td><td>Sim</td></tr>
+  <tr><td><b style="color:var(--pers)">Persona</b></td><td>Sim (limite da equipe)</td><td>Igual ao componente, mais efeitos como <code>regen</code>.</td><td>Sim</td></tr>
+  <tr><td><b style="color:var(--act)">Ação</b></td><td>Não — vai ao cemitério</td><td>Mitiga <b>só nesta rodada</b>, todas as ameaças ativas compatíveis.</td><td>Não</td></tr>
+</table>
+
+<h2 id="mesa">2. Anatomia da mesa</h2>
+<img class="shot" src="img/situacao-agora.png" alt="Tela do jogo na rodada 5 com duas ameaças ativas">
+<p class="cap">Tela real do jogo. Rodada 5/7: uma ameaça nova (8 de dano) e um dano residual (2) da rodada anterior.</p>
+<ul>
+  <li><b>Ameaças ativas</b> (topo esquerdo): cada ameaça mostra o dano, as tags e a linha <i>“Em jogo −X · ações −Y → …”</i>. É essa linha que diz quanto dano realmente passa.</li>
+  <li><b>Seu sistema</b> (topo direito): uptime, orçamento, energia, manutenção por rodada e descartes.</li>
+  <li><b>Infraestrutura</b> e <b>Equipe</b>: o que está em jogo. Os selos verdes <i>“−N agora”</i> serão explicados na <a href="#agora">seção 5</a>.</li>
+  <li><b>Mão</b> (embaixo): as cartas que você pode jogar. O número no círculo laranja é o custo em energia.</li>
+</ul>
+
+<h2 id="rodada">3. O ciclo de uma rodada</h2>
+<ol>
+  <li><b>Início:</b> a energia é reposta, você compra cartas (até <code>compra por rodada</code>, sem passar do limite da mão) e o oponente revela uma nova ameaça.</li>
+  <li><b>Seu turno:</b> jogue cartas gastando energia, descarte até 2 e desligue componentes se precisar de espaço.</li>
+  <li><b>Encerrar turno:</b> cada ameaça ativa é resolvida <b>separadamente</b>: <code>dano que passa = dano − mitigação em jogo − mitigação das ações</code> (mínimo 0).</li>
+  <li><b>Consequências:</b> o dano que passou reduz o uptime; a ameaça que passou dano continua ativa; paga-se a manutenção; as ações vão ao cemitério.</li>
+  <li><b>Fim da partida:</b> uptime 0 = derrota; ao fim da última rodada, uptime ≥ mínimo = vitória.</li>
+</ol>
+<div class="box note">O dano cresce com a rodada: <code>dano = dano base + escalada × (rodada − 1)</code>. A mesma ameaça é mais perigosa no fim da partida.</div>
+
+<h2 id="tags">4. Tags e mitigação (por ameaça)</h2>
+<p>Toda ameaça tem tags: <span class="tag carga">Carga</span><span class="tag falha">Falha</span><span class="tag seguranca">Segurança</span><span class="tag dados">Dados</span> (e <i>latência</i>). Cada efeito de mitigação de uma carta também tem tags, e ele só vale contra a ameaça se <b>pelo menos uma tag coincidir</b>.</p>
+<p>A defesa é portanto calculada <b>ameaça por ameaça</b>. A mitigação “sobrando” contra uma ameaça <b>não</b> é transferida para outra.</p>
+
+<p>As cartas usadas nesta partida:</p>
+<div class="fig"><div class="cards" id="catalogo"></div></div>
+
+<h2 id="agora">5. A armadilha do “−N agora”</h2>
+<p>O selo verde “−N agora” de uma carta soma o que ela mitiga contra <b>todas as ameaças ativas</b> ao mesmo tempo. Ele não diz quanto defende uma ameaça específica.</p>
+<p>Por isso, somar os selos e comparar com a soma das ameaças pode enganar. Veja um caso real da rodada 3 desta partida, caso o jogador tivesse jogado só o Circuit Breaker:</p>
+<div class="fig-host" data-fig="trap"></div>
+<div class="box warn">
+  <b>Leitura errada:</b> selos = 3 (Balanceador) + 4 (WAF) + 3 (Circuit Breaker, quando ainda estava na mão) = <b>10</b> e ameaças = 8 + 2 = <b>10</b>, então “está coberto”.<br>
+  <b>Leitura certa:</b> o WAF (−4) só combate o residual (Segurança, dano 2); sobram 2 pontos que não podem ajudar a Falha de zona. Ela recebe só 3 + 3 = 6 e <b class="bad">2 de dano passam</b>.
+</div>
+<div class="box tip">Na dúvida, confie na linha de cada ameaça: <i>“Em jogo −X · ações −Y → N de dano vai passar”</i>. O “agora” é só uma dica de quais cartas têm utilidade.</div>
+
+<h2 id="residual">6. Dano residual, impacto e recompensa</h2>
+<ul>
+  <li><b>Dano residual:</b> uma ameaça que passa dano <b>continua ativa</b>. Na rodada seguinte ela volta com o dano <code>lingering</code> (por exemplo 2) e permanece até ser <b>totalmente mitigada numa rodada</b>.</li>
+  <li><b>Impacto (aftershock):</b> só vale na chegada da ameaça, quando ela passa dano: tira energia, cartas na compra ou orçamento da próxima rodada.</li>
+  <li><b>Recompensa:</b> algumas ameaças dão orçamento e/ou energia na rodada seguinte quando são resolvidas.</li>
+  <li><b>Manutenção:</b> ao fim da rodada cada carta em jogo paga sua manutenção. Sem orçamento suficiente, a carta é desligada e vai ao cemitério.</li>
+  <li><b>Cemitério:</b> descartes, ações jogadas e cartas desligadas vão para lá. Quando a compra acaba, ele volta embaralhado ao baralho.</li>
+</ul>
+
+<h2 id="partida">7. Partida completa (6 rodadas)</h2>
+<p>Cada figura mostra a mesa <b>logo antes de encerrar o turno</b>, já com as cartas jogadas. Todos os números (“−N agora”, “passa”) foram calculados pelas mesmas regras descritas acima.</p>
+
+<div class="round"><h3>Rodada 1 — Pico de tráfego (Carga, dano 5)</h3>
+<p>Mão: Cache Redis, Balanceador, WAF, Backup, Circuit Breaker. Com 4 de energia, o jogador instala o <b>Cache</b> (2) e o <b>Balanceador</b> (2). Os dois mitigam Carga: 3 + 3 = 6 ≥ 5.</p></div>
+<div data-fig="r1"></div>
+
+<div class="round"><h3>Rodada 2 — Injeção SQL (Segurança, dano 6)</h3>
+<p>Compra: Réplica de leitura e SRE. Ainda não há defesa contra Segurança. O jogador instala o <b>WAF</b> (2), que mitiga 4, e uma <b>Réplica</b> (2) para o futuro. Ficam <span class="bad">2 de dano</span>: o uptime cai para 28.</p>
+<p>A ameaça <b>chegou passando dano</b>, então: o impacto vale (<b>−1 energia</b> na rodada 3) e ela <b>continua ativa</b> com 2 de dano residual. A infraestrutura está cheia (4/4).</p></div>
+<div data-fig="r2"></div>
+
+<div class="round"><h3>Rodada 3 — Falha de zona (Falha, dano 8) + residual da Injeção SQL (2)</h3>
+<p>A energia é 3 (4 − 1 do impacto). Duas ameaças ao mesmo tempo, resolvidas <b>separadamente</b>:</p>
+<ul>
+  <li><b>Residual (Segurança, 2):</b> o WAF em jogo mitiga 4, então é <b class="ok">resolvida</b> e sai da mesa.</li>
+  <li><b>Falha de zona (8):</b> o Balanceador mitiga 3. O jogador joga o <b>Circuit Breaker</b> (ação, 1 energia, −3) e instala a persona <b>SRE</b> (2 energia, −2): 3 + 3 + 2 = 8, nada passa.</li>
+</ul>
+<p>Note os selos: o WAF mostra “−4 agora”, mas só 2 desses 4 pontos são úteis (ver <a href="#agora">seção 5</a>).</p></div>
+<div data-fig="r3"></div>
+
+<div class="round"><h3>Rodada 4 — Pool de conexões esgotado (Carga + Falha, dano 13)</h3>
+<p>Mão após comprar: Backup, Circuit Breaker, Backup, WAF, Cache. Em jogo (Cache 3 + Balanceador 3 + SRE 2) o sistema segura 8; faltam 5. O jogador tem só um Circuit Breaker na mão, então <b>descarta um Backup</b> (inútil contra esta ameaça) e <b>compra outro Circuit Breaker</b>. Ele joga os dois: 8 + 3 + 3 = 14 ≥ 13. Observe que uma ação vale para toda ameaça compatível, e que ações duplicadas somam.</p></div>
+<div data-fig="r4"></div>
+
+<div class="round"><h3>Rodada 5 — Vazamento de dados (Dados, dano 10)</h3>
+<p>Em jogo só a Réplica mitiga Dados (3). Faltam 7; o jogador tem dois Backups (1 energia, −4 cada): 3 + 4 + 4 = 11 ≥ 10. Foram usados 2 de 4 de energia e nenhuma carta nova precisou ser instalada.</p></div>
+<div data-fig="r5"></div>
+
+<div class="round"><h3>Rodada 6 (última) — Ataque DDoS (Carga + Segurança, dano 13)</h3>
+<p>Em jogo, a Réplica (Dados) não ajuda. Contra Carga + Segurança o sistema segura 3 + 3 + 4 = 10 e passariam 3. O jogador <b>desliga a Réplica</b> (gratuito) para liberar espaço e <b>instala outro Cache</b> (2): 3 + 3 + 4 + 3 = 13 ≥ 13. Nada passa.</p>
+<p>Fim da rodada 6: uptime 28 ≥ 15 e <span class="ok"><b>vitória</b></span>.</p></div>
+<div data-fig="r6"></div>
+
+<h2 id="resumo">8. Pontuação e resumo</h2>
+<p>Só há pontuação na vitória: <code>50 + 35 × uptime/uptime máximo + 15 × orçamento/orçamento inicial</code> (limite 100). Na partida do tutorial, ao final: uptime 28/30 → 33 pontos; orçamento 4/30 (após a última manutenção de 5) → 2 pontos. Total: <b>85</b>.</p>
+<table>
+  <tr><th>Quando…</th><th>Faça…</th></tr>
+  <tr><td>Uma ameaça vai passar dano</td><td>Procure carta cujas <b>tags</b> combinem com as dela; leia a linha “Em jogo … → passa”, não o selo “agora”.</td></tr>
+  <tr><td>Há ameaça residual</td><td>Resolva-a numa rodada inteira, ou ela cobra o <code>lingering</code> toda rodada.</td></tr>
+  <tr><td>A mão está cheia de cartas inúteis</td><td>Use os 2 descartes: cada um compra uma carta nova na hora.</td></tr>
+  <tr><td>A infraestrutura está cheia</td><td>Desligue (sem custo) um componente que não serve à ameaça atual.</td></tr>
+  <tr><td>O orçamento está baixo</td><td>Lembre que cada carta em jogo cobra manutenção; sem orçamento, ela é desligada.</td></tr>
+  <tr><td>Quer mais mitigação sem manutenção</td><td>Use ações: valem só na rodada, mas atingem todas as ameaças compatíveis.</td></tr>
+</table>
+</div>
+
+<script>
+const TAGS = { carga:'Carga', falha:'Falha', seguranca:'Segurança', dados:'Dados' };
+const KIND = { comp:'COMPONENTE', action:'AÇÃO', persona:'PERSONA' };
+const C = {
+  cache:{ n:'Cache Redis', k:'comp', cost:2, up:1, tags:['carga'], amt:3 },
+  bal:{ n:'Balanceador', k:'comp', cost:2, up:1, tags:['carga','falha'], amt:3 },
+  rep:{ n:'Réplica de leitura', k:'comp', cost:2, up:1, tags:['dados'], amt:3 },
+  waf:{ n:'WAF', k:'comp', cost:2, up:1, tags:['seguranca'], amt:4 },
+  cb:{ n:'Circuit Breaker', k:'action', cost:1, up:0, tags:['falha'], amt:3 },
+  bkp:{ n:'Backup', k:'action', cost:1, up:0, tags:['dados'], amt:4 },
+  sre:{ n:'SRE de plantão', k:'persona', cost:2, up:1, tags:['falha'], amt:2 }
+};
+const chips = tags => tags.map(t => `<span class="tag ${t}">${TAGS[t]}</span>`).join('');
+const mit = (c, tags) => c.tags.some(t => tags.includes(t)) ? c.amt : 0;
+const agora = (c, threats) => threats.reduce((s, t) => s + mit(c, t.tags), 0);
+
+function cardHtml(id, threats) {
+  const c = C[id], now = agora(c, threats);
+  return `<div class="gc ${c.k}">
+    <span class="cost">${c.cost}</span>${now ? `<span class="now">−${now} agora</span>` : ''}
+    <div class="nm">${c.n}</div><div class="kd">${KIND[c.k]}</div>
+    <div class="fx">${chips(c.tags)}<br>−${c.amt}${c.up ? ` · manut. ${c.up}` : ''}</div></div>`;
+}
+
+function threatHtml(t, inPlay, actions) {
+  const b = inPlay.reduce((s, id) => s + mit(C[id], t.tags), 0);
+  const a = actions.reduce((s, id) => s + mit(C[id], t.tags), 0);
+  const inc = Math.max(0, t.dmg - b - a);
+  const pct = Math.min(100, (b + a) / t.dmg * 100);
+  return { inc, html: `<div class="th ${t.fresh ? '' : 'res'}">
+    <div class="t1"><div><div class="lbl">${t.fresh ? 'Nova ameaça' : 'Ainda ativa: dano residual'}</div>
+      <div class="nm">${t.n}</div><div>${chips(t.tags)}</div></div><span class="dmg">💥 ${t.dmg}</span></div>
+    <div class="pbar"><i style="width:${pct}%"></i></div>
+    <div>Em jogo −${b} · ações −${a} → ${inc ? `<b class="bad">${inc} de dano vai passar</b>` : '<b class="ok">será resolvida</b>'}</div>
+    ${inc && t.linger ? `<div class="muted">Se passar dano, continua ativa causando ${t.linger} por rodada.</div>` : ''}</div>` };
+}
+
+function figure(o) {
+  const inPlay = [...o.board, ...o.team], threats = o.threats;
+  const th = threats.map(t => threatHtml(t, inPlay, o.actions));
+  const total = th.reduce((s, x) => s + x.inc, 0);
+  const slots = Array.from({ length: 4 }, (_, i) => o.board[i] ? cardHtml(o.board[i], threats) : '<div class="gc empty">vaga</div>').join('');
+  const team = o.team.length ? cardHtml(o.team[0], threats) : '<div class="gc empty">vaga</div>';
+  return `<div class="fig">
+    <div class="fig-top"><b>Rodada ${o.round}/6</b>
+      <span>Uptime <span class="bar"><i style="width:${o.uptime / 30 * 100}%"></i></span> <b>${o.uptime}/30</b></span>
+      <span>Orçamento <span class="bar b"><i style="width:${o.budget / 30 * 100}%"></i></span> <b>${o.budget}/30</b></span>
+      <span>Energia restante <b>${o.energy}</b></span>
+      <span class="${total ? 'bad' : 'ok'}"><b>${total ? total + ' de dano no total' : 'Nenhum dano passa'}</b></span></div>
+    <div class="row-title">Ameaças ativas</div><div class="threats">${th.map(x => x.html).join('')}</div>
+    ${o.actions.length ? `<div class="row-title">Ações jogadas nesta rodada</div><div class="acts">${o.actions.map(id => `<span>${C[id].n} (−${C[id].amt} ${C[id].tags.map(t => TAGS[t]).join('/')})</span>`).join('')}</div>` : ''}
+    <div class="row-title">Infraestrutura ${o.board.length}/4 · Equipe ${o.team.length}/1</div>
+    <div class="cards">${slots}${team}</div>
+    <div class="row-title">Mão</div><div class="cards">${o.hand.map(id => cardHtml(id, threats)).join('') || '<span class="muted">vazia</span>'}</div>
+    <div class="end">${o.end}</div></div>`;
+}
+
+const T = {
+  pico:{ n:'Pico de tráfego', tags:['carga'], dmg:5, fresh:true },
+  sql:{ n:'Injeção SQL', tags:['seguranca'], dmg:6, fresh:true, linger:2 },
+  sqlRes:{ n:'Injeção SQL', tags:['seguranca'], dmg:2, fresh:false, linger:2 },
+  zona:{ n:'Falha de zona', tags:['falha'], dmg:8, fresh:true },
+  pool:{ n:'Pool de conexões esgotado', tags:['carga','falha'], dmg:13, fresh:true },
+  leak:{ n:'Vazamento de dados', tags:['dados'], dmg:10, fresh:true },
+  ddos:{ n:'Ataque DDoS', tags:['carga','seguranca'], dmg:13, fresh:true }
+};
+
+const FIGS = {
+  trap:{ round:3, uptime:28, budget:24, energy:0, threats:[T.sqlRes, T.zona], board:['cache','bal','waf','rep'], team:[], actions:['cb'],
+    hand:['bkp'], end:'Cenário hipotético: o jogador jogou só o Circuit Breaker. <b class="bad">2 de dano passam</b>, apesar de os selos somarem 10.' },
+  r1:{ round:1, uptime:30, budget:30, energy:0, threats:[T.pico], board:['cache','bal'], team:[], actions:[], hand:['waf','bkp','cb'],
+    end:'Fim do turno: nada passa. Manutenção 2 → orçamento 28. Compra 2 cartas (mão: 3 + 2).' },
+  r2:{ round:2, uptime:30, budget:28, energy:0, threats:[T.sql], board:['cache','bal','waf','rep'], team:[], actions:[], hand:['bkp','cb','sre'],
+    end:'Fim do turno: 2 de dano passam → uptime 28. A ameaça fica ativa com 2 de residual e impõe −1 energia na rodada 3. Manutenção 4 → orçamento 24.' },
+  r3:{ round:3, uptime:28, budget:24, energy:0, threats:[T.sqlRes, T.zona], board:['cache','bal','waf','rep'], team:['sre'], actions:['cb'], hand:['bkp','bkp','cb'],
+    end:'Fim do turno: o residual é resolvido e a Falha de zona é bloqueada. Manutenção 5 (4 componentes + SRE) → orçamento 19.' },
+  r4:{ round:4, uptime:28, budget:19, energy:2, threats:[T.pool], board:['cache','bal','waf','rep'], team:['sre'], actions:['cb','cb'], hand:['bkp','waf','cache'],
+    end:'Fim do turno: 14 ≥ 13, nada passa. Manutenção 5 → orçamento 14.' },
+  r5:{ round:5, uptime:28, budget:14, energy:2, threats:[T.leak], board:['cache','bal','waf','rep'], team:['sre'], actions:['bkp','bkp'], hand:['waf','cache','rep'],
+    end:'Fim do turno: 11 ≥ 10, nada passa. Manutenção 5 → orçamento 9.' },
+  r6:{ round:6, uptime:28, budget:9, energy:2, threats:[T.ddos], board:['cache','bal','waf','cache'], team:['sre'], actions:[], hand:['waf','rep','cb','bkp'],
+    end:'Fim do turno: 3 + 3 + 4 + 3 = 13 ≥ 13, nada passa. Manutenção 5 → orçamento 4. Vitória com uptime 28/30 (pontuação 85).' }
+};
+
+document.querySelectorAll('[data-fig]').forEach(el => { el.innerHTML = figure(FIGS[el.dataset.fig]); });
+document.getElementById('catalogo').innerHTML = Object.keys(C).map(id => cardHtml(id, [])).join('');
+</script>
+</body>
+</html>
